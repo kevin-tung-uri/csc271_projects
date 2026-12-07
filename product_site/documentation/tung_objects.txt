@@ -1,0 +1,1 @@
+The object I plan to use is card data that can store the card's information instead of creating multiple arrays and variables to be able to change the data
