@@ -1,0 +1,1 @@
+The improvement that was added based off the feedback is to add more CSS and add more content to take up the whitespace on the webpage.

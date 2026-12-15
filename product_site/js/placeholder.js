@@ -8,7 +8,37 @@ function Cards(name, text, stats, ATKDEF, img, yugipedia, database) {
     this.database = database;
 }
 
-var cardsList = [
+var cardsListJP = [
+    new Cards(
+        "Dimension Linker",
+        [7, "デュエルディメンションシステム作動―", "ニューロンの海で生まれ、九つの次元を旅した誇り高き剣士。", "数多の決闘者と共に闘い続けてきた彼女の剣は、", "断ち切る為ではなく繋ぐ為のもの。", "", "人々の想いは時空を超えてリンクする。"],
+        ["Attribute: 光属性", "レベル 8", "サイバース族／通常"],
+        "<b>ATK</b>/ 2500 <b>DEF</b>/ 2000",
+        "images/DimensionLinker.jpg",
+        "https://yugipedia.com/wiki/Dimension_Linker",
+        "https://www.db.yugioh-card.com/rushdb/card_search.action?ope=2&cid=22619&iid=1"
+    ),
+    new Cards(
+        "Priestess of Wise Salvation",
+        [4, '【条件】自分の墓地の「フュージョン」１枚をデッキに戻して発動できる。', '【効果】自分は１枚ドローする。自分フィールドに表側表示モンスター（レベル９）がい', 'る場合、さらに自分フィールドの全ての表側表示モンスターの攻撃力はターン終了', '時まで４００アップする。'],
+        ["Attribute: 水属性", "レベル 4", "幻竜族／効果"],
+        "<b>ATK</b>/ 1200 <b>DEF</b>/ 0",
+        "images/starProtection1.jpg",
+        "https://yugipedia.com/wiki/Priestess_of_Wise_Salvation",
+        "https://www.db.yugioh-card.com/rushdb/card_search.action?ope=2&cid=16928&iid=1"
+    ),
+    new Cards(
+        "Magical Weapoknight Xeno One",
+        [5, '「魔導兵器トラクト」＋効果モンスター（レベル８以下／水属性）', '【条件】自分の墓地に「魔導兵器トラクト」がいる場合に発動できる。', "【効果】相手フィールドのカード１枚を選んで破壊する。このターンのエンドフェイズに", 'このカードのコントロールは相手に移る（コントロールが移る時に置けるモンスターゾ', 'ーンがない場合、このカードは墓地へ送られる）。'],
+        ["Attribute: 水属性", "レベル: 9", "魔導騎士族／フュージョン／効果"],
+        "<b>ATK</b>/ 3000 <b>DEF</b>/ 2600",
+        "images/starProtection2.jpg",
+        "https://yugipedia.com/wiki/Magical_Weapoknight_Xeno_One",
+        "https://www.db.yugioh-card.com/rushdb/card_search.action?ope=2&cid=23750&iid=1"
+    )
+];
+
+var cardsListEN = [
     new Cards(
         "Dimension Linker",
         [7, "Duel Dimension System activated", "Born in the Sea of Neuron, a proud swordswoman who journeyed", "across nine dimensions.", "Her blade, wielded alongside countless Duelists, is not meant to", "sever, but to unite.", "People's hope link beyond time and space."],
@@ -38,14 +68,17 @@ var cardsList = [
     )
 ];
 
-//Dynamically changes card text
-//Used AI to easily know which text in the array to change.
+// Dynamically changes card text
+// Used AI to easily know which text in the array to change.
 var currentIndex = 0;
 
 var titleHeading = document.getElementsByTagName("h1")[0].getElementsByTagName("b")[0];
 var cardImageElement = document.querySelector("img[alt*='Yugioh Rush Duel card']"); 
 var cardTextContainer = document.getElementById("card-text");
+var cardTextContainerJP = document.getElementById("card-text-jp");
+
 var nextButton = document.getElementById("next-btn");
+var prevButton = document.getElementById("prev-btn");
 
 var allParagraphs = document.querySelectorAll("body > p"); 
 var attributeParagraph = allParagraphs[0];
@@ -57,7 +90,7 @@ var yugipediaAnchor = document.querySelector("ul li:nth-child(1) a");
 var officialDatabaseAnchor = document.querySelector("ul li:nth-child(2) a");
 
 function updateCardStyling() {
-    var textLinesNodeList = document.querySelectorAll("#card-text p");
+    var textLinesNodeList = document.querySelectorAll("#card-text p, #card-text-jp p");
 
     var pageParagraphs = document.querySelectorAll("body > p");
     var attributeText = pageParagraphs[0] ? pageParagraphs[0].textContent : "";
@@ -75,10 +108,10 @@ function updateCardStyling() {
         if (isNormalMonster && isHighLevel) {
             currentParagraph.style.color = "#8a5a00";
             currentParagraph.style.fontWeight = "normal";
-        } else if (isWaterAttribute && lineText.includes("[Requirement]")) {
+        } else if (isWaterAttribute && (lineText.includes("[Requirement]") || lineText.includes("【条件】"))) {
             currentParagraph.style.color = "#005b96";
             currentParagraph.style.fontWeight = "bold";
-        } else if (isWaterAttribute && isHighLevel && lineText.includes("[Effect]")) {
+        } else if (isWaterAttribute && isHighLevel && (lineText.includes("[Effect]") || lineText.includes("【効果】"))) {
             currentParagraph.style.color = "#a61c1c";
             currentParagraph.style.fontWeight = "bold";
         } else {
@@ -89,51 +122,67 @@ function updateCardStyling() {
 }
 
 function updatePageContent(index) {
-    var currentCard = cardsList[index];
+    var currentCardEN = cardsListEN[index];
+    var currentCardJP = cardsListJP[index];
 
-    titleHeading.textContent = currentCard.name;
-    attributeParagraph.textContent = currentCard.stats[0];
-    levelParagraph.textContent = currentCard.stats[1];
-    typeParagraph.textContent = currentCard.stats[2];
-    combatStatsParagraph.innerHTML = currentCard.ATKDEF;
+    titleHeading.textContent = currentCardEN.name;
+    attributeParagraph.textContent = currentCardEN.stats[0];
+    levelParagraph.textContent = currentCardEN.stats[1];
+    typeParagraph.textContent = currentCardEN.stats[2];
+    if (combatStatsParagraph) {
+        combatStatsParagraph.innerHTML = currentCardEN.ATKDEF;
+    }
 
-    var textLines = currentCard.text.slice(1);
+    var isNormal = currentCardEN.stats[2].includes("Normal");
+
+    // Update English text box
+    var textLinesEN = currentCardEN.text.slice(1);
     var formattedTextHTML = "";
-    var isNormal = currentCard.stats[2].includes("Normal");
-    
-    textLines.forEach(function(line) {
+    textLinesEN.forEach(function(line) {
         formattedTextHTML += isNormal ? `<p><i>${line}</i></p>` : `<p>${line}</p>`;
     });
     cardTextContainer.innerHTML = formattedTextHTML;
 
-    cardImageElement.src = currentCard.img; 
-    cardImageElement.alt = "Image of the Yugioh Rush Duel card, " + currentCard.name;
+    // Update Japanese text box
+    if (cardTextContainerJP) {
+        var textLinesJP = currentCardJP.text.slice(1);
+        var formattedTextJP = "";
+        textLinesJP.forEach(function(line) {
+            var content = line === "" ? "<br>" : line;
+            formattedTextJP += isNormal ? `<p><i>${content}</i></p>` : `<p>${content}</p>`;
+        });
+        cardTextContainerJP.innerHTML = formattedTextJP;
+    }
 
-    yugipediaAnchor.href = currentCard.yugipedia;
-    officialDatabaseAnchor.href = currentCard.database;
+    cardImageElement.src = currentCardEN.img; 
+    cardImageElement.alt = "Image of the Yugioh Rush Duel card, " + currentCardEN.name;
+
+    yugipediaAnchor.href = currentCardEN.yugipedia;
+    officialDatabaseAnchor.href = currentCardEN.database;
 
     updateCardStyling();
 }
 
 updateCardStyling();
 
-
 // Go through cards
-nextButton.addEventListener("click", function() {
-    if (currentIndex < cardsList.length - 1) {
-        currentIndex++;
-    } else {
-        currentIndex = 0; 
-    }
-    updatePageContent(currentIndex);
-});
+if (nextButton) {
+    nextButton.addEventListener("click", function() {
+        if (currentIndex < cardsListEN.length - 1) {
+            currentIndex++;
+        } else {
+            currentIndex = 0; 
+        }
+        updatePageContent(currentIndex);
+    });
+}
 
 if (prevButton) {
     prevButton.addEventListener("click", function() {
         if (currentIndex > 0) {
             currentIndex--;
         } else {
-            currentIndex = cardsList.length - 1; 
+            currentIndex = cardsListEN.length - 1; 
         }
         updatePageContent(currentIndex);
     });
